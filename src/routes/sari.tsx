@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Lock, Save, Loader2, Plus, Trash2, Pencil, X, ImageIcon, Upload } from "lucide-react";
 import {
   getAdminOffsets,
@@ -79,6 +79,11 @@ function AdminPage() {
   const fetchProducts = useServerFn(adminListAllProducts);
 
   const [username, setUsername] = useState("");
+  // Tarayıcının kayıtlı değerleri önermemesi için alan adları yalnızca cihazda üretilir
+  const [fieldToken, setFieldToken] = useState("");
+  useEffect(() => {
+    setFieldToken(Math.random().toString(36).slice(2, 10));
+  }, []);
   const [pw1, setPw1] = useState("");
   const [pw2, setPw2] = useState("");
   const [pw3, setPw3] = useState("");
@@ -160,6 +165,7 @@ function AdminPage() {
       <main className="min-h-screen bg-background flex items-center justify-center p-6">
         <form
           onSubmit={handleLogin}
+          autoComplete="off"
           className="w-full max-w-sm bg-card border border-border p-8 space-y-5"
         >
           <div className="flex items-center gap-2 text-primary">
@@ -170,7 +176,11 @@ function AdminPage() {
             <Label htmlFor="user">Kullanıcı adı</Label>
             <Input
               id="user"
+              name={`kullanici-${fieldToken}`}
               type="text"
+              autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoFocus
@@ -179,15 +189,15 @@ function AdminPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="pw1">Şifre 1</Label>
-            <Input id="pw1" type="password" value={pw1} onChange={(e) => setPw1(e.target.value)} required />
+            <Input id="pw1" name={`sifre1-${fieldToken}`} type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={pw1} onChange={(e) => setPw1(e.target.value)} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pw2">Şifre 2</Label>
-            <Input id="pw2" type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+            <Input id="pw2" name={`sifre2-${fieldToken}`} type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={pw2} onChange={(e) => setPw2(e.target.value)} required />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pw3">Şifre 3</Label>
-            <Input id="pw3" type="password" value={pw3} onChange={(e) => setPw3(e.target.value)} required />
+            <Input id="pw3" name={`sifre3-${fieldToken}`} type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={pw3} onChange={(e) => setPw3(e.target.value)} required />
           </div>
           <Button type="submit" disabled={loading} className="w-full">
             {loading ? <Loader2 className="animate-spin" size={16} /> : "Giriş"}
