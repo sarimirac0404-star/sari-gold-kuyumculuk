@@ -26,6 +26,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_slug: string
           created_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           selling_offset: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buying_offset?: number
           item_name: string
