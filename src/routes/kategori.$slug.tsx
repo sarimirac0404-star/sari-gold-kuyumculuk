@@ -90,7 +90,7 @@ export const Route = createFileRoute("/kategori/$slug")({
   ),
 });
 
-function ProductCard({ product, onClick }: { product: Product; onClick: () => void }) {
+function ProductCard({ product, onClick, priority = false }: { product: Product; onClick: () => void; priority?: boolean }) {
   return (
     <button
       type="button"
@@ -106,7 +106,8 @@ function ProductCard({ product, onClick }: { product: Product; onClick: () => vo
             src={product.image}
             alt={product.name}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             decoding="async"
           />
         ) : (
@@ -238,7 +239,7 @@ function CategoryPage() {
   const { data: dbProducts } = useQuery({
     queryKey: ["products", category.slug],
     queryFn: () => fetchProducts({ data: { category_slug: category.slug } }),
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
   });
 
   const filtered = (dbProducts ?? []).filter((p) => p.karat === karat);
@@ -310,8 +311,8 @@ function CategoryPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-6">
-              {products.map((p: Product) => (
-                <ProductCard key={p.id} product={p} onClick={() => setSelected(p)} />
+              {products.map((p: Product, i: number) => (
+                <ProductCard key={p.id} product={p} priority={i < 4} onClick={() => setSelected(p)} />
               ))}
             </div>
           )}

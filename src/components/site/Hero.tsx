@@ -43,6 +43,7 @@ export function Hero() {
           width={144}
           height={144}
           decoding="async"
+          fetchPriority="high"
         />
 
         <h1 className="shimmer font-display text-5xl md:text-7xl lg:text-8xl leading-[1.05] font-bold">

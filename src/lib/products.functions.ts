@@ -67,6 +67,10 @@ const DeleteSchema = z.object({
   id: z.string().uuid(),
 });
 
+// Cache signed URLs so the same photo keeps the same address and the
+// browser can reuse its cached copy instead of downloading it again.
+const urlCache = new Map<string, { url: string; exp: number }>();
+
 async function signUrls(
   rows: Array<{
     id: string;
@@ -78,20 +82,37 @@ async function signUrls(
     karat?: string | null;
   }>,
 ): Promise<DbProduct[]> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return Promise.all(
-    rows.map(async (r) => {
-      let image_url: string | null = null;
-      if (r.image_path) {
-        const { data } = await supabaseAdmin.storage
-          .from(BUCKET)
-          .createSignedUrl(r.image_path, SIGNED_URL_TTL);
-        image_url = data?.signedUrl ?? null;
-      }
-      const karat: Karat = r.karat === "14K" ? "14K" : "22K";
-      return { ...r, image_url, karat };
-    }),
+  const now = Date.now();
+  const missing = Array.from(
+    new Set(
+      rows
+        .map((r) => r.image_path)
+        .filter((p): p is string => !!p)
+        .filter((p) => {
+          const c = urlCache.get(p);
+          return !c || c.exp < now;
+        }),
+    ),
   );
+  if (missing.length > 0) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin.storage
+      .from(BUCKET)
+      .createSignedUrls(missing, SIGNED_URL_TTL);
+    for (const item of data ?? []) {
+      if (item.path && item.signedUrl) {
+        urlCache.set(item.path, {
+          url: item.signedUrl,
+          exp: now + (SIGNED_URL_TTL - 60 * 60 * 24) * 1000,
+        });
+      }
+    }
+  }
+  return rows.map((r) => {
+    const image_url = r.image_path ? (urlCache.get(r.image_path)?.url ?? null) : null;
+    const karat: Karat = r.karat === "14K" ? "14K" : "22K";
+    return { ...r, image_url, karat };
+  });
 }
 
 function decodeBase64(input: string): Buffer {
